@@ -1,0 +1,196 @@
+/* ---------------------------------- map ----------------------------------- */
+
+.map-container {
+  height: min(70vh, 640px);
+  margin: 22px 5vw 0;
+  border: 3px solid #fff;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+}
+
+/* Passive, non-blocking captions above the map — never gate marker
+   rendering, just disclose the active base point and how many of the
+   filtered items are visible in the current viewport. */
+.map-base-caption,
+.map-viewport-caption {
+  margin: 16px 5vw 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.map-base-caption[hidden],
+.map-viewport-caption[hidden] {
+  display: none;
+}
+
+/* Teardrop pin markers (pure CSS, drawn inside an L.divIcon — see
+   buildMapPinIcon in app.js). The icon box is 30x42; the head is a rotated
+   round-cornered square whose bottom corner forms the tip, with a white
+   dot punched in the middle. Color comes from the .map-pin-{category}
+   class Leaflet applies to the icon wrapper (matching the same 5-category
+   palette as .category-icon-*), never an inline style, so the divIcon's
+   html stays static/data-free. Restored for viewport-rendered event
+   markers — the per-viewport cap (~500) keeps real DOM-node pins cheap
+   enough that canvas circleMarkers aren't needed for this scale. */
+.map-pin {
+  /* Must stay absolute — Leaflet positions marker icons with left/top 0 +
+     translate3d, and overriding to relative puts icons back into pane flow. */
+  position: absolute;
+}
+
+.map-pin-head {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  transform-origin: center;
+  background: var(--category-etc);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 10px rgba(51, 37, 78, .35);
+  animation: pin-drop .35s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+
+.map-pin-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.map-pin-tip {
+  position: absolute;
+  left: 50%;
+  top: 36px;
+  width: 12px;
+  height: 4px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: rgba(51, 37, 78, .28);
+  filter: blur(1px);
+}
+
+.map-pin-exhibition .map-pin-head { background: var(--category-exhibition); }
+.map-pin-education .map-pin-head { background: var(--category-education); }
+.map-pin-performance .map-pin-head { background: var(--category-performance); }
+.map-pin-festival .map-pin-head { background: var(--category-festival); }
+.map-pin-etc .map-pin-head { background: var(--category-etc); }
+
+@keyframes pin-drop {
+  from { transform: rotate(-45deg) translate(-8px, 8px); opacity: 0; }
+  to { transform: rotate(-45deg) translate(0, 0); opacity: 1; }
+}
+
+/* A count cluster keeps the familiar pin silhouette and places its count
+   in a red badge above it. It is only used for near-identical screen points. */
+.map-cluster {
+  position: absolute;
+  cursor: pointer;
+}
+
+.map-cluster .map-pin-head {
+  background: var(--ink);
+}
+
+.map-cluster:hover .map-pin-head,
+.map-cluster:focus .map-pin-head {
+  background: var(--coral-deep);
+}
+
+.map-cluster-count {
+  position: absolute;
+  top: -9px;
+  left: 19px;
+  z-index: 2;
+  display: inline-flex;
+  min-width: 19px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--coral);
+  box-shadow: 0 2px 5px rgba(51, 37, 78, .25);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.map-cluster-popup-title {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.map-cluster-popup-select {
+  width: 100%;
+  margin: 0 0 9px;
+  padding: 7px 9px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+}
+
+.user-dot {
+  position: absolute;
+}
+
+.user-dot-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--sky);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(79, 182, 232, .45), 0 2px 8px rgba(51, 37, 78, .3);
+  animation: user-dot-pulse 2s ease-out infinite;
+}
+
+@keyframes user-dot-pulse {
+  0% { box-shadow: 0 0 0 2px rgba(79, 182, 232, .45), 0 2px 8px rgba(51, 37, 78, .3); }
+  50% { box-shadow: 0 0 0 8px rgba(79, 182, 232, .18), 0 2px 8px rgba(51, 37, 78, .3); }
+  100% { box-shadow: 0 0 0 2px rgba(79, 182, 232, .45), 0 2px 8px rgba(51, 37, 78, .3); }
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(51, 37, 78, .22);
+}
+
+.map-popup strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.map-popup-detail-button {
+  display: block;
+  margin-top: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sunny);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 6px 14px;
+  transition: transform .16s ease;
+}
+
+.map-popup-detail-button:hover {
+  transform: translateY(-1px);
+}

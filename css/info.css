@@ -1,0 +1,96 @@
+/* -------------------------------- info tab -------------------------------- */
+
+#info-view {
+  margin: 22px 5vw 0;
+}
+
+html.is-data-info-open .tab-bar,
+html.is-data-info-open .mobile-filter-handles,
+html.is-data-info-open .filter-bar,
+html.is-data-info-open .locate-status,
+html.is-data-info-open .enrichment-note {
+  display: none !important;
+}
+
+.data-info-close-button {
+  float: right;
+  min-height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 6px 12px;
+}
+
+.go-to-current-location-button {
+  align-self: flex-start;
+  min-height: 42px;
+  margin: 0 0 12px;
+  border: 2px solid var(--sky-deep);
+  border-radius: 999px;
+  background: var(--sky-tint);
+  color: var(--sky-deep);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 8px 14px;
+}
+
+.go-to-current-location-button:hover {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+#info-view h2 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+#info-view h3 {
+  display: inline-block;
+  margin-top: 22px;
+  font-size: 16px;
+  font-weight: 900;
+  padding-bottom: 6px;
+  background-image: radial-gradient(circle at 3px 3px, var(--sky) 2.5px, transparent 3px);
+  background-repeat: repeat-x;
+  background-size: 12px 7px;
+  background-position: 0 100%;
+}
+
+#info-view p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.data-info-sources {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.data-info-sources a {
+  color: var(--sky-deep);
+  font-weight: 800;
+}
+
+.data-info-sources li.is-stale {
+  color: var(--coral-deep);
+  font-weight: 700;
+}
+
+.data-info-filters {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.data-info-line {
+  font-size: 13px;
+}

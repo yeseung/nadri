@@ -1,0 +1,86 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---------------------------------------------------------------------------
+   화창한 소풍날 (Sunny Picnic Day) theme
+   Warm cream paper, crayon-candy accents, sticker cards, teardrop map pins.
+--------------------------------------------------------------------------- */
+
+:root {
+  --bg: #fff7ec;
+  --surface: #ffffff;
+  --ink: #33254e;
+  /* #7a6f8f was 4.40:1 on --bg (fails WCAG 4.5:1) — darkened to pass on both
+     --bg and white (~5.5:1 / ~5.8:1). */
+  --muted: #6b6080;
+  --line: #f2e3cf;
+  /* #f2e3cf (== --line) is 1.26:1 on white — far short of the 3:1 UI-component
+     minimum for form-control borders. */
+  --control-border: #9c8862;
+
+  --coral: #ff5d73;
+  --coral-deep: #c22a44;
+  --coral-tint: #ffe1e6;
+  --sunny: #ffc531;
+  --sunny-deep: #8a6400;
+  --mint: #00b39b;
+  --mint-deep: #00614f;
+  --mint-tint: #d9f4ee;
+  --sky: #4fb6e8;
+  --sky-deep: #1d6f9b;
+  --sky-tint: #dff1fb;
+
+  --accent: var(--coral);
+  --accent-strong: var(--coral-deep);
+  --category-exhibition: var(--coral);
+  --category-education: var(--mint);
+  --category-performance: var(--sky);
+  --category-festival: var(--sunny);
+  --category-etc: #8a7f9c;
+
+  --card-radius: 20px;
+  --shadow: 0 10px 30px rgba(51, 37, 78, .09), 0 2px 6px rgba(51, 37, 78, .05);
+  --shadow-pop: 0 16px 40px rgba(51, 37, 78, .14), 0 3px 8px rgba(51, 37, 78, .07);
+
+  --app-nav-bg: rgba(255, 255, 255, .8);
+  --app-nav-border: rgba(255, 93, 115, .24);
+  --app-nav-text: var(--ink);
+  --app-nav-hover-border: rgba(255, 93, 115, .5);
+  --app-nav-hover-text: var(--coral-deep);
+  --app-nav-active-bg: var(--coral);
+  /* White on --coral was 2.97:1 (fails). var(--ink) on --coral is ~4.7:1. */
+  --app-nav-active-text: var(--ink);
+  --app-nav-active-shadow: 0 12px 28px rgba(255, 93, 115, .3);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, sans-serif;
+  background:
+    radial-gradient(560px 380px at 8% -4%, rgba(255, 197, 49, .2), transparent 68%),
+    radial-gradient(520px 360px at 96% 4%, rgba(79, 182, 232, .16), transparent 66%),
+    radial-gradient(620px 460px at 88% 96%, rgba(0, 179, 155, .12), transparent 70%),
+    radial-gradient(480px 380px at 4% 92%, rgba(255, 93, 115, .1), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+button, input, select {
+  font: inherit;
+}
+
+:focus-visible {
+  /* var(--sky) was ~2.2-2.3:1 (fails the 3:1 non-text minimum) — --sky-deep
+     reaches ~5.2-5.5:1 against both --bg and white. */
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 2px;
+}
+
+.nadri-page {
+  max-width: 1080px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 0 72px;
+}
+

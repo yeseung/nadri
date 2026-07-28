@@ -1,0 +1,511 @@
+/* -------------------------------- mobile ---------------------------------- */
+
+@media (max-width: 640px) {
+  .tab-bar {
+    display: none;
+  }
+
+  .app-header {
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+    /* Keep the title on an opaque layer above the drawer dimmer. Besides
+       preserving its brightness, this removes the faint compositing seam
+       that previously appeared directly above the handle edge. */
+    z-index: 1051;
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+
+  .header-tools {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: auto;
+  }
+
+  .header-tools .app-nav {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .language-select {
+    flex: 0 0 auto;
+  }
+
+  .filter-bar {
+    display: contents;
+  }
+
+  .locate-status:empty {
+    display: none;
+  }
+
+  .event-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------- unified filter drawers --------------------------
+   The top handle rows and their fixed panels are identical on desktop and
+   mobile. The fieldsets remain shared, so controls and accessibility
+   relationships are not duplicated between viewports. ------------------- */
+
+.app-header {
+  z-index: 1051;
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+
+  .mobile-filter-handles {
+    position: sticky;
+    top: 0;
+    z-index: 1070;
+    display: block;
+    /* Reserve the complete two-row silhouette in normal flow. This keeps
+       both the first event card and the no-results message below the handles
+       on initial render, while the sticky row still remains at the viewport
+       top during scrolling. */
+    height: 90px;
+    min-height: 90px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    isolation: isolate;
+  }
+
+  .mobile-filter-edge {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 5px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    border-top: 3px solid var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .mobile-filter-edge + .mobile-filter-edge {
+    margin-top: 0;
+  }
+
+  .mobile-filter-edge-secondary {
+    position: absolute;
+    z-index: 1;
+    margin-top: 0;
+    border-top: 0;
+    pointer-events: auto;
+  }
+
+  .mobile-filter-edge-primary {
+    position: absolute;
+    z-index: 2;
+    border-top: 0;
+    pointer-events: none;
+  }
+
+  .mobile-filter-edge-primary .mobile-filter-handle {
+    pointer-events: auto;
+    min-width: 44px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .mobile-filter-edge-primary .mobile-filter-handle-label {
+    font-size: 11px;
+  }
+
+  .mobile-filter-edge-primary .mobile-filter-handle-clear {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  /* The primary row's own grid track is shared by both rows, while this
+     top stroke still spans the full viewport width behind the tabs. */
+  .mobile-filter-edge-primary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 0;
+    width: 100vw;
+    border-top: 3px solid var(--ink);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* Both rows begin at the exact same top-left grid cell. The secondary row
+     is painted first; the foreground row stays above it, so only the lower
+     row's outlines are visible through gaps between the first-row tabs. */
+  .mobile-filter-edge-secondary .mobile-filter-handle {
+    --handle-base-height: 84px;
+    /* Keep second-row badges entirely below the foreground row. This is
+       independent from the first row's upper-right badge anchor. */
+    --handle-badge-top: 50px;
+    --handle-badge-right: -7px;
+    padding: 48px 12px 6px;
+  }
+
+  /* Each control hangs down from its row's shared top edge. This keeps the
+     sticky menu flush with the viewport while the rounded tab ends remain
+     visibly below the edge, like a physical pull handle. */
+  .mobile-filter-handle {
+    --handle-base-height: 42px;
+    --handle-extension: 0px;
+    /* Each row can override these anchors without changing its dimensions. */
+    --handle-badge-top: -7px;
+    --handle-badge-right: -7px;
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    height: calc(var(--handle-base-height) + var(--handle-extension));
+    min-height: calc(var(--handle-base-height) + var(--handle-extension));
+    padding: 8px 12px;
+    border: 3px solid var(--ink);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: height .11s cubic-bezier(.22, .61, .36, 1), min-height .11s cubic-bezier(.22, .61, .36, 1), background .14s ease, color .14s ease;
+  }
+
+  .mobile-filter-handle::before {
+    content: none;
+  }
+
+  .mobile-filter-handle.has-selection {
+    background: var(--coral-tint);
+    border-color: var(--coral-deep);
+  }
+
+  .mobile-filter-handle.has-selection .mobile-filter-handle-label {
+    color: var(--coral-deep);
+  }
+
+  .mobile-filter-handle .mobile-filter-handle-count {
+    position: absolute;
+    top: var(--handle-badge-top);
+    right: var(--handle-badge-right);
+    z-index: 3;
+  }
+
+  .mobile-filter-handle:hover {
+    --handle-extension: 3px;
+  }
+
+  .mobile-filter-handle:active {
+    --handle-extension: 5px;
+  }
+
+  .mobile-filter-handle[aria-expanded="true"] {
+    background: var(--sunny);
+  }
+
+  .mobile-filter-handle.is-active {
+    background: var(--sunny);
+  }
+
+  .mobile-filter-handle-label,
+  .mobile-filter-handle-count {
+    flex-shrink: 0;
+  }
+
+  .mobile-filter-handle-label {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .mobile-filter-handle-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  .mobile-filter-handle-count[hidden] {
+    display: none;
+  }
+
+
+  .mobile-filter-handle-clear {
+    color: var(--coral-deep);
+    border-color: var(--coral-deep);
+  }
+
+  .mobile-filter-handle-clear:hover {
+    background: var(--coral-tint);
+  }
+
+  /* Filter-panel surfaces begin behind the sticky handle rows. Their
+     measured top padding keeps the selectable content below the handles. */
+  .chip-fieldset.mobile-drawer {
+    position: fixed;
+    top: var(--mobile-filter-panel-top, 54px);
+    bottom: auto;
+    right: 5vw;
+    left: 5vw;
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    /* Long option lists (notably 지역) stay compact; their existing
+       overflow-y:auto makes the choices scroll inside this half-screen panel. */
+    max-height: 50vh;
+    max-height: 50dvh;
+    margin: 0;
+    /* The panel surface starts at the handle's top rule, so the measured
+       clearance places its actual controls below the complete silhouette. */
+    padding: calc(8px + var(--mobile-filter-panel-clearance, 0px)) 20px 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 3px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 22px 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+    /* Drawers stay in flex layout; visibility is controlled only by the
+       transform below so the reveal transition has one owner. */
+    animation: none;
+    /* Start just behind the handles, not above the viewport. Because this
+       panel sits below the handles' z-index, its short downward reveal is
+       visible only below the buttons and never crosses the title area. */
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-16px);
+    transition: transform .22s cubic-bezier(.2, .9, .3, 1.05), opacity .16s ease;
+  }
+
+  .chip-fieldset.mobile-drawer-right,
+  .chip-fieldset.mobile-drawer-left {
+    right: 5vw;
+    left: 5vw;
+  }
+
+  .chip-fieldset.mobile-drawer.is-drawer-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* Search/sort use their label as a desktop field title. A mobile handle
+     already names the opened panel, so hide that duplicate visually while
+     retaining its label relationship for assistive technology. */
+  .mobile-utility-panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .chip-fieldset.mobile-drawer .chip-group {
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .chip-fieldset.mobile-drawer .chip {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  /* Sort keeps its original select DOM so desktop stays unchanged; on
+     mobile it becomes the same top-drop-down panel as the chip drawers. */
+  .mobile-utility-panel {
+    position: fixed;
+    top: var(--mobile-filter-panel-top, 54px);
+    bottom: auto;
+    right: 5vw;
+    left: 5vw;
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: calc(8px + var(--mobile-filter-panel-clearance, 0px)) 20px 20px;
+    border: 3px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 22px 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+    overflow-x: hidden;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-16px);
+    transition: transform .22s cubic-bezier(.2, .9, .3, 1.05), opacity .16s ease;
+  }
+
+  .mobile-utility-panel-left,
+  .mobile-utility-panel-right {
+    right: 5vw;
+    left: 5vw;
+  }
+
+  .mobile-utility-panel.is-drawer-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .mobile-utility-panel input,
+  .mobile-utility-panel select {
+    width: 100%;
+  }
+
+  .mobile-utility-panel > span {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .mobile-filter-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(37, 25, 60, .45);
+  }
+
+  .mobile-filter-backdrop[hidden] {
+    display: none;
+  }
+
+/* Desktop has enough horizontal room for every handle. Flatten the two
+   mobile rows into one centered line while keeping the same controls and
+   drawer behaviour. */
+@media (min-width: 641px) {
+  .mobile-filter-handles {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    height: 48px;
+    min-height: 48px;
+  }
+
+  .mobile-filter-handles::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    border-top: 3px solid var(--ink);
+    pointer-events: none;
+  }
+
+  .mobile-filter-edge,
+  .mobile-filter-edge-primary,
+  .mobile-filter-edge-secondary {
+    position: static;
+    display: contents;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transform: none;
+  }
+
+  .mobile-filter-edge-primary::before {
+    content: none;
+  }
+
+  .mobile-filter-edge-primary .mobile-filter-handle,
+  .mobile-filter-edge-secondary .mobile-filter-handle {
+    --handle-base-height: 42px;
+    --handle-badge-top: -7px;
+    --handle-badge-right: -7px;
+    min-width: 44px;
+    padding: 7px 9px;
+  }
+
+  .mobile-filter-handle-label {
+    font-size: 11px;
+  }
+
+  /* Fixed drawers must not escape the app column on a wide monitor. The
+     shared handle row is centred, so keep the desktop surface centred and
+     compact as well; the previous 5vw-to-5vw span created an almost
+     full-screen date panel with excessively wide calendar fields. */
+  .chip-fieldset.mobile-drawer,
+  .mobile-utility-panel {
+    right: auto;
+    left: 50%;
+    width: min(760px, calc(100vw - 48px));
+    max-width: min(760px, calc(100vw - 48px));
+    transform: translate(-50%, -16px);
+  }
+
+  .chip-fieldset.mobile-drawer.is-drawer-open,
+  .mobile-utility-panel.is-drawer-open {
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .map-container {
+    /* Keeps the map immediately below the sticky two-row handles when the
+       explicit current-location action scrolls it into view. */
+    scroll-margin-top: 98px;
+  }
+
+  /* Native date controls need more than a half-width cell on narrow phones.
+     Stack them before they overflow horizontally; the fieldset itself grows
+     until its half-viewport cap, then scrolls vertically. */
+  .chip-fieldset.mobile-drawer,
+  .mobile-utility-panel {
+    right: 4vw;
+    left: 4vw;
+  }
+
+  .date-range-fields {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .date-range-divider {
+    display: none;
+  }
+
+  .date-preset-button,
+  .date-clear-button,
+  .go-to-current-location-button {
+    align-self: stretch;
+    width: 100%;
+    margin: 0;
+  }
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>나들이 | 아이와 가볼 만한 전국 전시·체험·공연·축제</title>
+    <meta name="description" content="아이와 가볼 만한 이번달·다음달 전국 전시, 체험, 공연, 축제를 찾아보세요. 지역·날짜·연령·참여 대상·요금 필터와 지도·목록 보기를 제공합니다." />
+    <!-- Link previews are fetched without running app.js. Keep this common
+         Korean introduction static so every ?event= link has a useful card. -->
+    <link rel="canonical" href="https://#/nadri/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="MicroRegalo" />
+    <meta property="og:title" content="나들이 | 전국 문화행사 찾기" />
+    <meta property="og:description" content="이번달과 다음달의 전국 전시, 체험, 공연, 축제 정보를 지도와 목록에서 찾아보세요." />
+    <meta property="og:url" content="https://#/nadri/" />
+    <meta property="og:image" content="https://#/nadri/og-nadri.png?v=1" />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="대한민국과 제주도의 문화행사를 표현한 나들이 일러스트" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="나들이 | 전국 문화행사 찾기" />
+    <meta name="twitter:description" content="이번달과 다음달의 전국 전시, 체험, 공연, 축제 정보를 지도와 목록에서 찾아보세요." />
+    <meta name="twitter:image" content="https://#/nadri/og-nadri.png?v=1" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="app-nav.css" />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <!-- ?v=N cache-bust on this app's own actively-iterated assets
+         (style.css/i18n.js/filter-engine.js/app.js below) — bump N whenever
+         any of them changes. Real mobile browsers cache aggressively across
+         repeat visits; without this, a returning device can end up running
+         OLD cached CSS against a NEW cached JS (or vice versa) after any
+         deploy, which is a plausible contributor to round-3's "both
+         desktop-popover and mobile-drawer styling active at once" chaos —
+         an old JS/CSS pairing genuinely disagreeing about class names/
+         structure looks exactly like that. Vendor/shared assets are
+         unversioned on purpose (out of this app's release cadence). -->
+    <link rel="stylesheet" href="style.css?v=52" />
+    <script src="apps.js" defer></script>
+    <script src="app-nav.js" defer></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9357215012321140" crossorigin="anonymous"></script>
+</head>
+<body>
+<main class="nadri-page">
+    <header class="app-header">
+        <div class="app-title-group">
+            <span id="app-title">Day Out</span>
+            <button id="data-info-button" class="data-info-button" type="button" aria-controls="info-view" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M9.8 9a2.35 2.35 0 1 1 3.82 1.83c-.95.76-1.62 1.26-1.62 2.67"></path>
+                    <circle class="data-info-icon-dot" cx="12" cy="16.8" r=".8"></circle>
+                </svg>
+                <span class="sr-only">Data notes</span>
+            </button>
+        </div>
+        <div class="header-tools">
+            <select id="language-select" class="language-select" aria-label="Language"></select>
+            <div data-app-nav data-app-nav-home-only="true" data-app-base="./" data-current-app="nadri"></div>
+        </div>
+    </header>
+
+    <p id="enrichment-note" class="enrichment-note" hidden></p>
+
+    <div class="tab-bar" role="tablist">
+        <button id="tab-list-button" class="tab-button is-active" type="button" role="tab" data-tab="list" aria-selected="true">List</button>
+        <button id="tab-map-button" class="tab-button" type="button" role="tab" data-tab="map" aria-selected="false">Map</button>
+        <button id="tab-info-button" class="tab-button" type="button" role="tab" data-tab="info" aria-selected="false">Data notes</button>
+    </div>
+
+    <!-- Mobile-only: all filtering controls live in this sticky cluster of
+         touch-friendly handles. Their panels reuse the desktop controls
+         below; the main filter bar therefore has no visible controls on
+         mobile. -->
+    <div id="mobile-filter-handles" class="mobile-filter-handles">
+        <div class="mobile-filter-edge mobile-filter-edge-primary">
+            <button type="button" class="mobile-filter-handle mobile-filter-handle-view is-active" id="handle-list">
+                <span class="mobile-filter-handle-label" id="handle-list-label">List</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-distance" data-drawer-target="distance-fieldset" data-facet="distance" aria-expanded="false" aria-controls="distance-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-distance-label">Location</span>
+                <span class="mobile-filter-handle-count" id="handle-distance-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-date" data-drawer-target="date-fieldset" data-facet="date" aria-expanded="false" aria-controls="date-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-date-label">Date</span>
+                <span class="mobile-filter-handle-count" id="handle-date-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-search" data-drawer-target="search-panel" data-facet="search" aria-expanded="false" aria-controls="search-panel">
+                <span class="mobile-filter-handle-label" id="handle-search-label">Search</span>
+                <span class="mobile-filter-handle-count" id="handle-search-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-sort" data-drawer-target="sort-panel" data-facet="sort" aria-expanded="false" aria-controls="sort-panel">
+                <span class="mobile-filter-handle-label" id="handle-sort-label">Sort</span>
+                <span class="mobile-filter-handle-count" id="handle-sort-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle mobile-filter-handle-clear" id="handle-clear-all">
+                <span class="mobile-filter-handle-label" id="handle-clear-all-label">Clear all</span>
+            </button>
+        </div>
+        <div class="mobile-filter-edge mobile-filter-edge-secondary">
+            <button type="button" class="mobile-filter-handle" id="handle-region" data-drawer-target="region-fieldset" data-facet="region" aria-expanded="false" aria-controls="region-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-region-label">Region</span>
+                <span class="mobile-filter-handle-count" id="handle-region-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-category" data-drawer-target="category-fieldset" data-facet="category" aria-expanded="false" aria-controls="category-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-category-label">Category</span>
+                <span class="mobile-filter-handle-count" id="handle-category-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-age" data-drawer-target="age-fieldset" data-facet="age" aria-expanded="false" aria-controls="age-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-age-label">Age</span>
+                <span class="mobile-filter-handle-count" id="handle-age-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-audience" data-drawer-target="audience-fieldset" data-facet="audience" aria-expanded="false" aria-controls="audience-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-audience-label">Audience</span>
+                <span class="mobile-filter-handle-count" id="handle-audience-count" hidden>0</span>
+            </button>
+            <button type="button" class="mobile-filter-handle" id="handle-price" data-drawer-target="price-fieldset" data-facet="price" aria-expanded="false" aria-controls="price-fieldset">
+                <span class="mobile-filter-handle-label" id="handle-price-label">Price</span>
+                <span class="mobile-filter-handle-count" id="handle-price-count" hidden>0</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="filter-bar" class="filter-bar">
+        <div class="filter-group" id="date-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-right date-fieldset" id="date-fieldset">
+                <legend id="filter-date-label" class="chip-fieldset-legend">Date</legend>
+                <div class="date-range-fields">
+                    <label class="date-input-label" for="date-start-input">
+                        <span id="date-start-label">Start date</span>
+                        <input id="date-start-input" type="date" aria-describedby="date-range-hint" />
+                    </label>
+                    <span class="date-range-divider" aria-hidden="true">~</span>
+                    <label class="date-input-label" for="date-end-input">
+                        <span id="date-end-label">End date</span>
+                        <input id="date-end-input" type="date" aria-describedby="date-range-hint" />
+                    </label>
+                </div>
+                <p id="date-range-hint" class="date-range-hint"></p>
+                <button id="date-next-week-button" class="date-preset-button" type="button">Next 7 days</button>
+                <button id="date-clear-button" class="date-clear-button" type="button">Clear date</button>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="region-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-right" id="region-fieldset">
+                <legend id="filter-region-label" class="chip-fieldset-legend">Region</legend>
+                <div id="region-chip-group" class="chip-group" role="group" aria-labelledby="filter-region-label"></div>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="category-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-left" id="category-fieldset">
+                <legend id="filter-category-label" class="chip-fieldset-legend">Category</legend>
+                <div id="category-chip-group" class="chip-group" role="group" aria-labelledby="filter-category-label">
+                    <button type="button" class="chip" id="category-chip-exhibition" data-facet="category" data-value="exhibition" aria-pressed="false">Exhibition</button>
+                    <button type="button" class="chip" id="category-chip-education" data-facet="category" data-value="education" aria-pressed="false">Education &amp; activities</button>
+                    <button type="button" class="chip" id="category-chip-performance" data-facet="category" data-value="performance" aria-pressed="false">Performance &amp; screening</button>
+                    <button type="button" class="chip" id="category-chip-festival" data-facet="category" data-value="festival" aria-pressed="false">Festival</button>
+                    <button type="button" class="chip" id="category-chip-etc" data-facet="category" data-value="etc" aria-pressed="false">Other</button>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="age-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-right" id="age-fieldset">
+                <legend id="filter-age-label" class="chip-fieldset-legend">Age</legend>
+                <div id="age-chip-group" class="chip-group" role="group" aria-labelledby="filter-age-label">
+                    <button type="button" class="chip" id="age-chip-infant" data-facet="age" data-value="infant" aria-pressed="false">Infant (0-5)</button>
+                    <button type="button" class="chip" id="age-chip-elementary" data-facet="age" data-value="elementary" aria-pressed="false">Elementary (6-12)</button>
+                    <button type="button" class="chip" id="age-chip-teen" data-facet="age" data-value="teen" aria-pressed="false">Teen (13-18)</button>
+                    <button type="button" class="chip" id="age-chip-adult" data-facet="age" data-value="adult" aria-pressed="false">Adult (19+)</button>
+                    <button type="button" class="chip" id="age-chip-unknown" data-facet="age" data-value="unknown" aria-pressed="false">Unknown</button>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="audience-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-right" id="audience-fieldset">
+                <legend id="filter-audience-label" class="chip-fieldset-legend">Audience</legend>
+                <div id="audience-chip-group" class="chip-group" role="group" aria-labelledby="filter-audience-label">
+                    <button type="button" class="chip" id="audience-chip-child" data-facet="audience" data-value="child" aria-pressed="false">Children</button>
+                    <button type="button" class="chip" id="audience-chip-teen" data-facet="audience" data-value="teen" aria-pressed="false">Teens</button>
+                    <button type="button" class="chip" id="audience-chip-adult" data-facet="audience" data-value="adult" aria-pressed="false">Adults</button>
+                    <button type="button" class="chip" id="audience-chip-family" data-facet="audience" data-value="family" aria-pressed="false">Families</button>
+                    <button type="button" class="chip" id="audience-chip-anyone" data-facet="audience" data-value="anyone" aria-pressed="false">Anyone</button>
+                    <button type="button" class="chip" id="audience-chip-unknown" data-facet="audience" data-value="unknown" aria-pressed="false">Unknown</button>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="price-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-left" id="price-fieldset">
+                <legend id="filter-price-label" class="chip-fieldset-legend">Price</legend>
+                <div id="price-chip-group" class="chip-group" role="group" aria-labelledby="filter-price-label">
+                    <button type="button" class="chip" id="price-chip-free" data-facet="price" data-value="free" aria-pressed="false">Free</button>
+                    <button type="button" class="chip" id="price-chip-paid-under-5000" data-facet="price" data-value="paid-under-5000" aria-pressed="false">Under 5,000 KRW</button>
+                    <button type="button" class="chip" id="price-chip-paid-5000s" data-facet="price" data-value="paid-5000s" aria-pressed="false">5,000-9,999 KRW</button>
+                    <button type="button" class="chip" id="price-chip-paid-10000-plus" data-facet="price" data-value="paid-10000-plus" aria-pressed="false">10,000 KRW+</button>
+                    <button type="button" class="chip" id="price-chip-unknown" data-facet="price" data-value="unknown" aria-pressed="false">Unknown price</button>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="filter-group" id="distance-filter-group">
+            <fieldset class="chip-fieldset mobile-drawer mobile-drawer-right" id="distance-fieldset">
+                <legend id="filter-distance-label" class="chip-fieldset-legend">Distance</legend>
+                <button id="go-to-current-location-button" class="go-to-current-location-button" type="button">Go to current location</button>
+                <div id="distance-chip-group" class="chip-group" role="group" aria-labelledby="filter-distance-label">
+                    <button type="button" class="chip" id="distance-chip-5km" data-facet="distance" data-value="5km" aria-pressed="false">5km</button>
+                    <button type="button" class="chip" id="distance-chip-10km" data-facet="distance" data-value="10km" aria-pressed="false">10km</button>
+                    <button type="button" class="chip" id="distance-chip-20km" data-facet="distance" data-value="20km" aria-pressed="false">20km</button>
+                </div>
+                <p id="distance-base-caption" class="base-point-caption" aria-live="polite"></p>
+            </fieldset>
+        </div>
+
+        <label id="search-panel" class="field-label field-label-search mobile-utility-panel mobile-utility-panel-left">
+            <span id="search-label" class="mobile-utility-panel-title">Search</span>
+            <input id="search-input" type="search" />
+        </label>
+        <label id="sort-panel" class="field-label field-label-sort mobile-utility-panel mobile-utility-panel-right">
+            <span id="sort-label" class="mobile-utility-panel-title">Sort</span>
+            <select id="sort-select">
+                <option id="sort-option-date" value="date">By date</option>
+                <option id="sort-option-distance" value="distance" disabled>By distance</option>
+            </select>
+        </label>
+    </div>
+    <p id="locate-status" class="locate-status" aria-live="polite"></p>
+
+    <div id="mobile-filter-backdrop" class="mobile-filter-backdrop" hidden></div>
+
+    <section id="list-view" class="tab-panel" data-tab-panel="list">
+        <div id="this-month-group" class="month-group" hidden>
+            <h2 id="this-month-heading">This month</h2>
+            <div id="this-month-list" class="event-list"></div>
+        </div>
+        <div id="next-month-group" class="month-group" hidden>
+            <h2 id="next-month-heading">Next month</h2>
+            <div id="next-month-list" class="event-list"></div>
+        </div>
+        <p id="loading-message" class="empty-message" hidden>Loading…</p>
+        <p id="empty-message" class="empty-message" hidden>No events match your filters.</p>
+        <p id="load-error-message" class="empty-message" hidden>Could not load event data.</p>
+        <nav id="list-pagination" class="list-pagination" hidden>
+            <button id="list-page-prev" class="list-pagination-button" type="button">Previous</button>
+            <span id="list-page-indicator" class="list-pagination-indicator" aria-live="polite" tabindex="-1"></span>
+            <button id="list-page-next" class="list-pagination-button" type="button">Next</button>
+        </nav>
+    </section>
+
+    <section id="map-view" class="tab-panel" data-tab-panel="map" hidden>
+        <p id="map-base-caption" class="map-base-caption" hidden></p>
+        <p id="map-viewport-caption" class="map-viewport-caption" hidden></p>
+        <div id="map" class="map-container"></div>
+    </section>
+
+    <section id="info-view" class="tab-panel" data-tab-panel="info" hidden>
+        <button id="data-info-close-button" class="data-info-close-button" type="button">Close</button>
+        <h2 id="data-info-title">How this data is made</h2>
+        <p id="page-disclaimer" class="page-disclaimer data-info-disclaimer"></p>
+        <p id="data-info-intro"></p>
+        <h3 id="data-info-sources-heading">Data sources</h3>
+        <ul id="data-info-sources" class="data-info-sources"></ul>
+        <h3 id="data-info-filter-heading">Filter criteria</h3>
+        <dl id="data-info-filters" class="data-info-filters"></dl>
+        <p id="data-info-generated" class="data-info-line"></p>
+        <p id="data-info-window" class="data-info-line"></p>
+        <p id="data-info-total" class="data-info-line"></p>
+    </section>
+</main>
+
+<div id="detail-modal" class="detail-modal" hidden>
+    <div class="detail-modal-backdrop" data-close-modal="true"></div>
+    <div class="detail-modal-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <button id="detail-close-button" class="detail-close-button" type="button" data-close-modal="true">Close</button>
+        <div id="detail-body" class="detail-body"></div>
+    </div>
+</div>
+
+<script src="i18n.js?v=17"></script>
+<script src="filter-engine.js?v=11"></script>
+<script src="data-loader.js?v=1"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="event-presentation.js?v=1"></script>
+<script src="detail-controller.js?v=1"></script>
+<script src="filter-controller.js?v=1"></script>
+<script src="list-controller.js?v=1"></script>
+<script src="map-controller.js?v=2"></script>
+<script src="app.js?v=52"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"5f6b1ed2d6f141398e6afb4a1f8264cb","r":1}' crossorigin="anonymous"></script>
+</body>
+</html>
